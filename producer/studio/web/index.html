@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Equation Studio 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div id="app">
+  <header class="top">
+    <div class="brand" aria-label="Equation Studio">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c47"/><stop offset="1" stop-color="#0c0f18"/></linearGradient></defs>
+        <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="url(#lgB)" stroke="#39416a" stroke-width="1.5"/>
+        <rect x="10.0" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="16.3" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="22.6" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="28.9" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="35.2" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="41.5" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="47.8" y="14" width="5.4" height="36" rx="1.6" fill="#e9ecf7" opacity=".92"/><rect x="13.9" y="14" width="3.6" height="21" rx="1.2" fill="#0c0f18"/><rect x="20.2" y="14" width="3.6" height="21" rx="1.2" fill="#0c0f18"/><rect x="32.8" y="14" width="3.6" height="21" rx="1.2" fill="#0c0f18"/><rect x="39.1" y="14" width="3.6" height="21" rx="1.2" fill="#0c0f18"/><rect x="45.4" y="14" width="3.6" height="21" rx="1.2" fill="#0c0f18"/>
+        <path d="M8 44 C 18 12, 30 12, 36 30 S 50 50, 56 20" fill="none" stroke="#ff3d77" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="21" cy="25" r="3.4" fill="#ffd84a"/><circle cx="40" cy="38" r="3.4" fill="#ffd84a"/>
+      </svg>
+      <span class="bn">Equation<b>Studio</b></span>
+    </div>
+    <div class="transport">
+      <button id="btnPlay" class="btn primary play" type="button">Play</button>
+      <label class="fld" for="bpm">BPM <input id="bpm" type="number" min="40" max="220" step="1" value="96"></label>
+      <label class="fld" for="key">Key <select id="key"></select></label>
+      <label class="fld" for="scale">Scale <select id="scale"></select></label>
+      <label class="fld" for="bars">Loop <select id="bars"></select></label>
+    </div>
+    <div class="rightbar">
+      <label class="fld" for="mvol"><span class="vlab">Volume</span><input id="mvol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Master volume" style="accent-color:var(--accent);width:84px"></label>
+      <canvas id="meter" width="70" height="12" aria-label="Output level"></canvas>
+      <button id="btnUndo" class="btn small" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>&#8630;</button>
+      <button id="btnRedo" class="btn small" type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>&#8631;</button>
+      <button id="btnShare" class="btn small" type="button" title="Share a link, export WAV or MP3">Share</button>
+      <button id="btnPerf" class="btn small" type="button" title="Performance view" aria-pressed="false">Perform</button>
+      <button id="btnTour" class="btn small" type="button" title="Show the quick tour" aria-label="Show the quick tour">?</button>
+      <button id="btnRec" class="btn rec" type="button" hidden>Record</button>
+    </div>
+  </header>
+  <main class="layout" id="layout">
+    <aside class="left" id="left">
+      <section class="panel" id="pTracks"></section>
+      <section class="panel" id="pEq"></section>
+      <section class="panel" id="pLayers"></section>
+    </aside>
+    <div class="split vs" id="splitL" role="separator" aria-orientation="vertical" aria-label="Resize tracks panel. Double-click to reset." tabindex="0" title="Drag to resize. Double-click to reset."><button class="sp-btn" id="spL" type="button" aria-label="Hide tracks panel">&#8249;</button></div>
+    <section class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="hud tl"><span id="hudTitle">Press Play</span><b id="hudPos">bar 1 · beat 1</b></div>
+      <div class="hud br"><span class="ax" style="background:#ffd84a">X</span>time, left to right<br><span class="ax" style="background:#4de3ff">Y</span>sound, higher = higher note / harder hit<br><span class="ax" style="background:#ff3d77">Z</span>instrument, front to back<br><span class="ax" style="background:#ff3d77;color:#fff">MUTED</span>grey sheet &nbsp;<span class="ax" style="background:#ffd84a">SOLO</span>only this one plays<br>drag to orbit · scroll to zoom · click a sheet to select</div>
+      <div class="stagebtns">
+        <button class="btn small primary only-m" id="btnPlay2" type="button">Play</button>
+        <select class="btn small" id="qsel" aria-label="Graphics quality"><option value="auto">Quality: Auto</option><option value="light">Quality: Light</option><option value="high">Quality: High</option></select>
+        <button class="btn small" id="btnOv" type="button" hidden>Show all tracks</button>
+        <button class="btn small" id="btnRot" type="button">Auto-rotate</button>
+        <button class="btn small" id="btnView" type="button">Reset view</button>
+        <button class="btn small primary only-perf" id="btnExitPerf" type="button">Exit</button>
+      </div>
+      <div class="nogl" id="nogl">3D view needs WebGL, which this browser has turned off. The sound still works.</div>
+      <div class="empty" id="emptyHint">Add a track to see its equation in 3D</div>
+    </section>
+    <div class="split hs" id="splitH" role="separator" aria-orientation="horizontal" aria-label="Resize 3D view" tabindex="0" title="Drag to resize the 3D view"></div>
+    <div class="split hb" id="splitB" role="separator" aria-orientation="horizontal" aria-label="Resize sound panel. Double-click to reset." tabindex="0" title="Drag to resize. Double-click to reset."><button class="sp-btn" id="spB" type="button" aria-label="Hide sound panel">&#9662;</button></div>
+    <aside class="side" id="side">
+      <nav class="tabs" id="tabs">
+        <button type="button" data-tab="sound" class="on">Sound</button>
+        <button type="button" data-tab="mix">Mix &amp; FX</button>
+        <button type="button" data-tab="auto">Automate</button>
+        <button type="button" data-tab="lib">Library</button>
+      </nav>
+      <div class="tabpane" id="tab-sound"></div>
+      <div class="tabpane" id="tab-mix" hidden></div>
+      <div class="tabpane" id="tab-auto" hidden></div>
+      <div class="tabpane" id="tab-lib" hidden></div>
+    </aside>
+  </main>
+  <div class="toast" id="toast" hidden></div>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+</div>
+
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script>
+<script>window.EQ_CONFIG={lameUrl:"vendor/lame.min.js",server:true};</script>
+<script src="app.js"></script>
+</body></html>

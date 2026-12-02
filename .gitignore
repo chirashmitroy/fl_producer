@@ -1,0 +1,56 @@
+# ---- secrets -------------------------------------------------------------
+# Your Gemini key lives here. Never commit it.
+.env
+.env.local
+*.key
+
+# ---- virtual environment -------------------------------------------------
+.venv/
+venv/
+env/
+
+# ---- python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- generated output ----------------------------------------------------
+# MIDI the agent writes. Regenerated every run.
+midi_out/*
+!midi_out/.gitkeep
+
+# Per-project memory — includes your conversation history. Personal.
+sessions/*
+!sessions/.gitkeep
+
+# Songs saved in the Studio tab. Your work; back these up separately.
+# Delete these two lines if you DO want your songs in the repo.
+studio_songs/*
+!studio_songs/.gitkeep
+
+# ---- audio you drop in for mix analysis ----------------------------------
+*.wav
+*.mp3
+*.flac
+*.ogg
+
+# ---- FL Studio -----------------------------------------------------------
+*.flp
+Backup/
+
+# ---- editors / OS --------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- NOT ignored, on purpose ---------------------------------------------
+# producer/studio/web/  is the built Equation Studio. It is build output,
+# but its source lives in a different repo and the app will not run without
+# it, so it stays tracked.
